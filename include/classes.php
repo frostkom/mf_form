@@ -870,7 +870,7 @@ class mf_form
 					$this->process_transactional_emails();
 
 					$post_meta_answer_url = get_post_meta($this->post_id, $this->meta_prefix.'answer_url', true, $this->post_id);
-					$post_url = get_permalink($post_meta_answer_url);
+					$post_url = esc_url(get_permalink($post_meta_answer_url));
 
 					mf_redirect($post_url.(strpos($post_url, "?") ? "&" : "?")."success");
 				}
@@ -903,7 +903,7 @@ class mf_form
 					$obj_encryption = new mf_encryption(__CLASS__);
 					$answer_id_encrypted = $obj_encryption->encrypt($answer_id, md5(AUTH_KEY));
 
-					$post_url = get_permalink($this->post_id);
+					$post_url = esc_url(get_permalink($this->post_id));
 					$post_url .= (strpos($post_url, "?") ? "&" : "?")."answer_id_encrypted=".$answer_id_encrypted;
 
 					$notice_text = sprintf(__("You have already answered this form and you can %sedit your answer%s", 'lang_form'), "<a href='".$post_url."'>", "</a>");
