@@ -2,53 +2,53 @@
 
 class mf_form
 {
-	var $id;
-	var $form2type_id = 0;
-	var $post_id = 0;
-	var $post_type = __CLASS__;
-	var $meta_prefix;
-	var $edit_mode = false;
-	var $is_spam = false;
-	var $is_spam_id = false;
-	var $type;
-	var $answer_id = '';
-	var $prefix = '';
-	var $form_atts = [];
-	var $answer_column = 0;
-	var $label = "";
-	var $answer_data = [];
-	var $arr_answer_queries = [];
-	var $arr_email_content = [];
-	var $form_name = "";
-	var $form2type_order = "";
-	var $email_admin = "";
-	var $email_name = "";
-	var $type_id = "";
-	var $type_text = "";
-	var $type_text2 = "";
-	var $check_id = "";
-	var $type_placeholder = "";
-	var $type_tag = "";
-	var $type_class = "";
-	var $type_length;
-	var $type_fetch_from = "";
-	var $type_connect_to = "";
-	var $type_action_equals = "";
-	var $type_action_show = "";
-	var $arr_type_select_id = [];
-	var $arr_type_select_key = [];
-	var $arr_type_select_value = [];
-	var $arr_type_select_limit = [];
-	var $arr_type_select_action = [];
-	var $type_min = "";
-	var $type_max = "";
-	var $type_default = "";
-	var $page_content_data = [];
-	var $mail_data = [];
-	var $form_nonce_hash;
-	var $arr_form_types;
-	var $ignore_tags_on_output = array('text', 'space', 'custom_tag', 'custom_tag_end');
-	var $arr_form_check;
+	public $id;
+	public $form2type_id = 0;
+	public $post_id = 0;
+	public $post_type = __CLASS__;
+	public $meta_prefix;
+	public $edit_mode = false;
+	public $is_spam = false;
+	public $is_spam_id = false;
+	public $type;
+	public $answer_id = '';
+	public $prefix = '';
+	public $form_atts = [];
+	public $answer_column = 0;
+	public $label = "";
+	public $answer_data = [];
+	public $arr_answer_queries = [];
+	public $arr_email_content = [];
+	public $form_name = "";
+	public $form2type_order = "";
+	public $email_admin = "";
+	public $email_name = "";
+	public $type_id = "";
+	public $type_text = "";
+	public $type_text2 = "";
+	public $check_id = "";
+	public $type_placeholder = "";
+	public $type_tag = "";
+	public $type_class = "";
+	public $type_length;
+	public $type_fetch_from = "";
+	public $type_connect_to = "";
+	public $type_action_equals = "";
+	public $type_action_show = "";
+	public $arr_type_select_id = [];
+	public $arr_type_select_key = [];
+	public $arr_type_select_value = [];
+	public $arr_type_select_limit = [];
+	public $arr_type_select_action = [];
+	public $type_min = "";
+	public $type_max = "";
+	public $type_default = "";
+	public $page_content_data = [];
+	public $mail_data = [];
+	public $form_nonce_hash;
+	public $arr_form_types;
+	public $ignore_tags_on_output = array('text', 'space', 'custom_tag', 'custom_tag_end');
+	public $arr_form_check;
 
 	function __construct($data = [])
 	{
@@ -735,7 +735,7 @@ class mf_form
 						$strAnswerText = $this->parse_multiple_info($strAnswerText, false);
 					break;
 
-					case 'file':
+					/*case 'file':
 						if(isset($_FILES[$handle2fetch]))
 						{
 							$file_name = $_FILES[$handle2fetch]['name'];
@@ -782,7 +782,53 @@ class mf_form
 								}
 							}
 						}
-					break;
+					break;*/
+
+					case 'file':
+						if(isset($_FILES[$handle2fetch]) && is_uploaded_file($_FILES[$handle2fetch]['tmp_name']))
+						{
+							$file_type = wp_check_filetype(basename($_FILES[$handle2fetch]['name']));
+							$allowed_types = ['jpg', 'jpeg', 'png', 'pdf', 'docx', 'xlsx'];
+
+							if(!in_array(strtolower($file_type['ext']), $allowed_types, true))
+							{
+								$error_text = __("The filetype that you tried to upload is not allowed", 'lang_form');
+								break;
+							}
+
+							require_once(ABSPATH . 'wp-admin/includes/file.php');
+							require_once(ABSPATH . 'wp-admin/includes/image.php');
+							require_once(ABSPATH . 'wp-admin/includes/media.php');
+
+							$upload_overrides = ['test_form' => false];
+							$movefile = wp_handle_upload($_FILES[$handle2fetch], $upload_overrides);
+
+							if($movefile && !isset($movefile['error']))
+							{
+								// Bifoga till mediabiblioteket
+								$attachment = [
+									'post_mime_type' => $movefile['type'],
+									'post_title'     => sanitize_file_name(basename($_FILES[$handle2fetch]['name'])),
+									'post_content'   => '',
+									'post_status'    => 'inherit'
+								];
+								
+								$intFileID = wp_insert_attachment($attachment, $movefile['file']);
+								
+								if($intFileID > 0)
+								{
+									$strAnswerText = $intFileID;
+
+									$result = $wpdb->get_results($wpdb->prepare("SELECT post_title, guid FROM ".$wpdb->posts." WHERE post_type = 'attachment' AND ID = '%d'", $strAnswerText));
+
+									foreach($result as $r)
+									{
+										$strAnswerText_send = "<a href='".$r->guid."'>".$r->post_title."</a>";
+									}
+								}
+							}
+						}
+				    break;
 				}
 
 				$this->arr_email_content['fields'][$intForm2TypeID2]['label'] = $this->label;
@@ -4551,8 +4597,8 @@ if(class_exists('mf_list_table'))
 {
 	class mf_answer_table extends mf_list_table
 	{
-		var $current_row = [];
-		var $previous_row = [];
+		public $current_row = [];
+		public $previous_row = [];
 
 		function set_default()
 		{
@@ -5061,19 +5107,19 @@ if(class_exists('mf_list_table'))
 
 class mf_form_output
 {
-	var $id;
-	var $answer_id;
-	var $row = [];
-	var $query_prefix = '';
-	var $output = "";
-	var $answer_text = "";
-	var $show_required = false;
-	var $show_autofocus = false;
-	var $show_encrypt = false;
-	var $show_remember = false;
-	var $show_copy = false;
-	var $show_template_info = false;
-	var $edit_mode = false;
+	public $id;
+	public $answer_id;
+	public $row = [];
+	public $query_prefix = '';
+	public $output = "";
+	public $answer_text = "";
+	public $show_required = false;
+	public $show_autofocus = false;
+	public $show_encrypt = false;
+	public $show_remember = false;
+	public $show_copy = false;
+	public $show_template_info = false;
+	public $edit_mode = false;
 
 	function __construct($data)
 	{

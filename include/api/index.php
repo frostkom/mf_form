@@ -30,7 +30,7 @@ $state_id = (isset($arr_input[3]) ? $arr_input[3] : "");
 switch($type_action)
 {
 	case 'autofocus':
-		if(is_user_logged_in() && $type_table == 'type')
+		if(IS_AUTHOR && $type_table == 'type')
 		{
 			$result = $wpdb->get_results($wpdb->prepare("SELECT formID, postID FROM ".$wpdb->prefix."form2type WHERE form2TypeID = '%d'", $type_id));
 
@@ -52,7 +52,7 @@ switch($type_action)
 	break;
 
 	case 'delete':
-		if(is_user_logged_in())
+		if(IS_AUTHOR)
 		{
 			switch($type_table)
 			{
@@ -122,7 +122,7 @@ switch($type_action)
 	case 'encrypt':
 	case 'remember':
 	case 'require':
-		if(is_user_logged_in() && $type_table == 'type')
+		if(IS_AUTHOR && $type_table == 'type')
 		{
 			$type_field = "";
 
@@ -181,7 +181,7 @@ switch($type_action)
 	break;
 
 	case 'sortOrder':
-		if(is_user_logged_in())
+		if(IS_AUTHOR)
 		{
 			$updated = false;
 
