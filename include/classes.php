@@ -790,7 +790,7 @@ class mf_form
 							$file_type = wp_check_filetype(basename($_FILES[$handle2fetch]['name']));
 							$allowed_types = ['jpg', 'jpeg', 'png', 'pdf', 'docx', 'xlsx'];
 
-							if(!in_array(strtolower($file_type['ext']), $allowed_types, true))
+							if(!in_array(strtolower($file_type['ext'] ?? ''), $allowed_types, true))
 							{
 								$error_text = __("The filetype that you tried to upload is not allowed", 'lang_form');
 								break;
@@ -803,32 +803,44 @@ class mf_form
 							$upload_overrides = ['test_form' => false];
 							$movefile = wp_handle_upload($_FILES[$handle2fetch], $upload_overrides);
 
-							if($movefile && !isset($movefile['error']))
+							if($movefile && empty($movefile['error']))
 							{
-								// Bifoga till mediabiblioteket
 								$attachment = [
 									'post_mime_type' => $movefile['type'],
-									'post_title'     => sanitize_file_name(basename($_FILES[$handle2fetch]['name'])),
-									'post_content'   => '',
-									'post_status'    => 'inherit'
+									'post_title' => sanitize_file_name(basename($_FILES[$handle2fetch]['name'])),
+									'post_content' => '',
+									'post_status' => 'inherit'
 								];
-								
+
 								$intFileID = wp_insert_attachment($attachment, $movefile['file']);
-								
+
 								if($intFileID > 0)
 								{
+									$attach_data = wp_generate_attachment_metadata($intFileID, $movefile['file']);
+									wp_update_attachment_metadata($intFileID, $attach_data);
+
 									$strAnswerText = $intFileID;
 
 									$result = $wpdb->get_results($wpdb->prepare("SELECT post_title, guid FROM ".$wpdb->posts." WHERE post_type = 'attachment' AND ID = '%d'", $strAnswerText));
 
 									foreach($result as $r)
 									{
-										$strAnswerText_send = "<a href='".$r->guid."'>".$r->post_title."</a>";
+										$strAnswerText_send = "<a href='".esc_url($r->guid)."'>".esc_html($r->post_title)."</a>";
 									}
 								}
 							}
+
+							else
+							{
+								$error_text = !empty($movefile['error']) ? $movefile['error'] : __("The file could not be uploaded", 'lang_form');
+							}
 						}
-				    break;
+
+						else if(!empty($intFormTypeRequired))
+						{
+							$error_text = __("You have to submit a file", 'lang_form');
+						}
+					break;
 				}
 
 				$this->arr_email_content['fields'][$intForm2TypeID2]['label'] = $this->label;
